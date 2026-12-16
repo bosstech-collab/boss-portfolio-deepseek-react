@@ -12,7 +12,7 @@ export default function NeonReflex() {
   const [score, setScore] = useState(0);
   const [time, setTime] = useState('10.0');
   const [pos, setPos] = useState(null);
-  const [status, setStatus] = useState('Hit the gold target as many times as you can in 10 seconds.');
+  const [status, setStatus] = useState('Hit the glowing target as many times as you can in 10 seconds.');
 
   const clearTimers = () => { timers.current.forEach(clearTimeout); timers.current = []; };
   useEffect(() => clearTimers, []);
@@ -34,7 +34,7 @@ export default function NeonReflex() {
   function start() {
     clearTimers();
     setScore(0); setPlaying(true);
-    setStatus('ROUND ACTIVE // HIT THE GOLD TARGET');
+    setStatus('ROUND ACTIVE // HIT THE GLOWING TARGET');
     const endAt = performance.now() + ROUND_MS;
     const tick = () => {
       const left = Math.max(0, endAt - performance.now());
@@ -72,7 +72,7 @@ export default function NeonReflex() {
       >
         {pos && (
           <button
-            className="target" aria-label="Gold target"
+            className="target" aria-label="Glowing target"
             style={{ left: pos.x - 29, top: pos.y - 29 }}
             onPointerDown={hit}
           />
