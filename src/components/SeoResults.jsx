@@ -1,72 +1,43 @@
-// src/components/SeoResults.jsx
 import { useEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SEO_STATS } from '../data.js';
 
-gsap.registerPlugin(ScrollTrigger);
-
-const RESULTS = [
-  { value: 8991, label: 'Clicks' },
-  { value: 757928, label: 'Impressions' },
-  { value: 50, label: 'Prospects' },
-  { value: 254, label: 'Links Checked' },
-  { value: 5, label: 'Sites Audited' }
-];
-
-export default function SeoResults({ addReveal }) {
-  const sectionRef = useRef(null);
-  const [started, setStarted] = useState(false);
-  const [values, setValues] = useState(RESULTS.map(() => 0));
-
+// Counters run ONCE when first seen; final values are the real numbers
+// from data.js (8991 / 757928 / 50 / 254 / 5). Reduced-motion: no tween.
+function Counter({ value, label }) {
+  const ref = useRef(null);
+  const [shown, setShown] = useState(value);
   useEffect(() => {
-    if (!sectionRef.current) return;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) {
-      setValues(RESULTS.map(r => r.value));
-      return;
-    }
-    const st = ScrollTrigger.create({
-      trigger: sectionRef.current,
-      start: 'top 75%',
-      once: true,
-      onEnter: () => setStarted(true)
-    });
-    return () => st.kill();
-  }, []);
-
-  useEffect(() => {
-    if (!started) return;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) { setValues(RESULTS.map(r => r.value)); return; }
-
-    const duration = 1600;
-    const startTime = performance.now();
-    let raf;
-    const tick = (now) => {
-      const t = Math.min((now - startTime) / duration, 1);
-      const eased = 1 - Math.pow(1 - t, 3);
-      setValues(RESULTS.map(r => Math.floor(eased * r.value)));
-      if (t < 1) raf = requestAnimationFrame(tick);
-      else setValues(RESULTS.map(r => r.value));
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [started]);
-
+    const el = ref.current;
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let raf = 0;
+    const io = new IntersectionObserver((entries) => {
+      if (!entries[0].isIntersecting) return;
+      io.unobserve(el); // one-shot only
+      const start = performance.now();
+      const step = (now) => {
+        const p = Math.min((now - start) / 1400, 1);
+        setShown(Math.round(value * (1 - (1 - p) ** 3)));
+        if (p < 1) raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    }, { threshold: 0.4 });
+    io.observe(el);
+    return () => { io.disconnect(); cancelAnimationFrame(raf); };
+  }, [value]);
   return (
-    <section id="results" className="section" ref={sectionRef}>
-      <div className="wrap">
-        <span className="eyebrow">SEO Results</span>
-        <h2 className="section-title">Numbers that matter</h2>
-        <p className="lead">Counters run once on first view and settle at their final values. No infinite animation, no flicker.</p>
-        <div className="stats stats-results">
-          {RESULTS.map((r, i) => (
-            <div className="stat" key={r.label} ref={addReveal}>
-              <b>{values[i].toLocaleString('en-US')}</b>
-              <small>{r.label}</small>
-            </div>
-          ))}
-        </div>
+    <div className="stat" ref={ref}>
+      <strong>{shown.toLocaleString('en-US')}</strong>
+      <span>{label}</span>
+    </div>
+  );
+}
+
+export default function SeoResults() {
+  return (
+    <section id="seo" className="section">
+      <h2><span>02</span> SEO Results</h2>
+      <div className="stats">
+        {SEO_STATS.map((s) => <Counter key={s.label} {...s} />)}
       </div>
     </section>
   );
