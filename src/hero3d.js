@@ -1,114 +1,111 @@
-// src/hero3d.js
+// Three.js hero background: soft aurora nebula glows + starfield particles.
+// No torus knot / hard edges / lines. Mouse parallax, reduced-motion safe.
 import * as THREE from 'three';
 
+function glowTexture(inner, outer) {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
+  g.addColorStop(0, inner); g.addColorStop(0.45, outer); g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 256, 256);
+  return new THREE.CanvasTexture(c);
+}
+function dotTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.4, 'rgba(255,255,255,.7)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(c);
+}
+
 export function initHero3D(canvas) {
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  if (!canvas) return () => {};
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  } catch {
+    canvas.style.background = 'radial-gradient(circle at 70% 40%,rgba(255,90,54,.18),transparent 55%),radial-gradient(circle at 25% 65%,rgba(212,175,55,.16),transparent 55%)';
+    return () => {};
+  }
+  const dpr = () => Math.min(window.devicePixelRatio, 1.7);
+  renderer.setPixelRatio(dpr());
+  renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
-  camera.position.set(0, 0, 7);
+  const camera = new THREE.PerspectiveCamera(42, canvas.clientWidth / canvas.clientHeight, 0.1, 100);
+  camera.position.set(0, 0, 8);
 
-  // Torus knot (metallic gold)
-  const geo = new THREE.TorusKnotGeometry(1.5, 0.48, 160, 24);
-  const mat = new THREE.MeshStandardMaterial({
-    color: 0xD4AF37,
-    metalness: 1,
-    roughness: 0.22,
-    emissive: 0x2a1f05,
-    emissiveIntensity: 0.6
+  // Soft nebula glow sprites (ember, gold, violet) — feathered, no edges.
+  const glows = [
+    { tex: glowTexture('rgba(255,110,60,.55)', 'rgba(255,90,54,.16)'), pos: [2.6, 1.0, -2], scale: 6.2, speed: 0.11 },
+    { tex: glowTexture('rgba(242,213,138,.50)', 'rgba(212,175,55,.14)'), pos: [-2.8, -0.6, -2.5], scale: 7, speed: 0.08 },
+    { tex: glowTexture('rgba(150,100,255,.34)', 'rgba(120,70,220,.10)'), pos: [0.3, -1.9, -3], scale: 5.8, speed: 0.06 },
+  ].map(({ tex, pos, scale, speed }) => {
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: tex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.42,
+    }));
+    sp.position.set(...pos); sp.scale.set(scale, scale, 1);
+    sp.userData = { baseY: pos[1], baseX: pos[0], speed };
+    scene.add(sp);
+    return sp;
   });
-  const knot = new THREE.Mesh(geo, mat);
-  knot.position.x = 2.1;
-  scene.add(knot);
 
-  // Lights
-  const key = new THREE.DirectionalLight(0xF2D58A, 2.2);
-  key.position.set(4, 5, 6);
-  scene.add(key);
-  const rim = new THREE.PointLight(0xD4AF37, 30, 20);
-  rim.position.set(-4, -3, 4);
-  scene.add(rim);
-  scene.add(new THREE.AmbientLight(0x1a1408, 1.2));
-
-  // Particles
-  const pGeo = new THREE.BufferGeometry();
-  const count = 900;
-  const pos = new Float32Array(count * 3);
-  for (let i = 0; i < count * 3; i += 3) {
-    pos[i] = (Math.random() - 0.5) * 22;
-    pos[i + 1] = (Math.random() - 0.5) * 14;
-    pos[i + 2] = (Math.random() - 0.5) * 12 - 2;
+  const dot = dotTexture();
+  function particles(count, size, spread, color, opacity) {
+    const geo = new THREE.BufferGeometry();
+    const arr = new Float32Array(count * 3);
+    for (let i = 0; i < arr.length; i++) arr[i] = (Math.random() - 0.5) * spread;
+    geo.setAttribute('position', new THREE.BufferAttribute(arr, 3));
+    return new THREE.Points(geo, new THREE.PointsMaterial({
+      color, size, map: dot, transparent: true, opacity, depthWrite: false,
+      blending: THREE.AdditiveBlending, sizeAttenuation: true,
+    }));
   }
-  pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const pMat = new THREE.PointsMaterial({
-    color: 0xF2D58A,
-    size: 0.035,
-    transparent: true,
-    opacity: 0.75,
-    depthWrite: false
-  });
-  const particles = new THREE.Points(pGeo, pMat);
-  scene.add(particles);
+  const stars = particles(650, 0.055, 15, 0xf2d58a, 0.75);
+  const dust = particles(420, 0.032, 11, 0xffb27a, 0.55);
+  scene.add(stars, dust);
 
-  let mouseX = 0, mouseY = 0;
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let rafId = null;
-
-  const onMouseMove = (e) => {
-    const rect = canvas.getBoundingClientRect();
-    mouseX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-    mouseY = ((e.clientY - rect.top) / rect.height) * 2 - 1;
-    mouseX = Math.max(-1, Math.min(1, mouseX));
-    mouseY = Math.max(-1, Math.min(1, mouseY));
+  const mouse = { x: 0, y: 0 };
+  const onMove = (e) => {
+    mouse.x = e.clientX / window.innerWidth - 0.5;
+    mouse.y = e.clientY / window.innerHeight - 0.5;
   };
-  const onMouseLeave = () => { mouseX = 0; mouseY = 0; };
-
-  const parent = canvas.parentElement || canvas;
-  parent.addEventListener('mousemove', onMouseMove);
-  parent.addEventListener('mouseleave', onMouseLeave);
-
-  const resize = () => {
-    const w = canvas.clientWidth;
-    const h = canvas.clientHeight;
-    if (!w || !h) return;
-    renderer.setSize(w, h, false);
-    camera.aspect = w / h;
+  const onResize = () => {
+    camera.aspect = canvas.clientWidth / canvas.clientHeight;
     camera.updateProjectionMatrix();
+    renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+    renderer.setPixelRatio(dpr());
   };
-  resize();
-  window.addEventListener('resize', resize);
+  window.addEventListener('pointermove', onMove, { passive: true });
+  window.addEventListener('resize', onResize);
 
-  const render = () => {
-    const targetRotX = mouseY * 0.35;
-    const targetRotY = mouseX * 0.55;
-
-    if (!reduce) {
-      knot.rotation.x += (targetRotX - knot.rotation.x) * 0.06;
-      knot.rotation.y += (targetRotY - knot.rotation.y) * 0.06;
-      knot.position.y = Math.sin(performance.now() * 0.0006) * 0.12;
-      particles.rotation.y = mouseX * 0.18;
-      particles.rotation.x = mouseY * 0.12;
-      camera.position.x += (mouseX * 0.6 - camera.position.x) * 0.04;
-      camera.position.y += (-mouseY * 0.5 - camera.position.y) * 0.04;
-      camera.lookAt(0, 0, 0);
-    }
-
+  let raf = 0;
+  const clock = new THREE.Clock();
+  const tick = () => {
+    const t = clock.getElapsedTime();
+    glows.forEach((sp, i) => {
+      sp.position.y = sp.userData.baseY + Math.sin(t * sp.userData.speed + i * 2.1) * 0.35;
+      sp.position.x = sp.userData.baseX + Math.cos(t * sp.userData.speed * 0.8 + i) * 0.3;
+    });
+    stars.rotation.y = t * 0.018;
+    dust.rotation.y = -t * 0.012;
+    camera.position.x += (mouse.x * 0.7 - camera.position.x) * 0.04;
+    camera.position.y += (-mouse.y * 0.45 - camera.position.y) * 0.04;
+    camera.lookAt(0, 0, 0);
     renderer.render(scene, camera);
-    rafId = requestAnimationFrame(render);
+    raf = requestAnimationFrame(tick);
   };
-  rafId = requestAnimationFrame(render);
+  if (reduced) renderer.render(scene, camera);
+  else tick();
 
-  // Cleanup
   return () => {
-    if (rafId) cancelAnimationFrame(rafId);
-    window.removeEventListener('resize', resize);
-    parent.removeEventListener('mousemove', onMouseMove);
-    parent.removeEventListener('mouseleave', onMouseLeave);
-    geo.dispose();
-    mat.dispose();
-    pGeo.dispose();
-    pMat.dispose();
+    cancelAnimationFrame(raf);
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('resize', onResize);
+    scene.traverse((o) => { o.geometry?.dispose(); o.material?.map?.dispose(); o.material?.dispose(); });
     renderer.dispose();
   };
 }
