@@ -12,13 +12,13 @@ export default function Hero(){
  useEffect(()=>{
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;const B=innerWidth<760?0:1;
   const stop=initCoral(coral.current,{reduced});
-  const cv=frames.current,ctx=cv.getContext('2d',{alpha:false});const imgs=new Array(51);
+  const cv=frames.current,ctx=cv.getContext('2d',{alpha:false});const imgs=new Array(72);
   const loadFrame=i=>{if(imgs[i])return;const im=new Image();im.decoding='async';im.fetchPriority=i<3?'high':'low';
-   im.onload=()=>{if(Math.abs(st.f-i)<2)draw(st.f)};im.src=`/frames/frame_${String(i+1).padStart(3,'0')}.jpg`;imgs[i]=im};
+   im.onload=()=>{if(Math.abs(st.f-i)<2){lastDrawn=-99;draw(st.f)}};im.src=`/frames/frame_${String(i+1).padStart(3,'0')}.jpg`;imgs[i]=im};
   loadFrame(0);loadFrame(1);loadFrame(2);
   let idleId=0,nextFrame=3;
-  const loadBatch=()=>{const end=Math.min(51,nextFrame+6);for(;nextFrame<end;nextFrame++)loadFrame(nextFrame);
-   if(nextFrame<51)idleId=('requestIdleCallback'in window)?requestIdleCallback(loadBatch,{timeout:800}):setTimeout(loadBatch,120)};
+  const loadBatch=()=>{const end=Math.min(72,nextFrame+6);for(;nextFrame<end;nextFrame++)loadFrame(nextFrame);
+   if(nextFrame<72)idleId=('requestIdleCallback'in window)?requestIdleCallback(loadBatch,{timeout:800}):setTimeout(loadBatch,120)};
   idleId=('requestIdleCallback'in window)?requestIdleCallback(loadBatch,{timeout:800}):setTimeout(loadBatch,300);
   let cw=0,ch=0;
   const size=()=>{const d=Math.min(devicePixelRatio||1,innerWidth<760?1.25:1.5),W=cv.clientWidth,H=cv.clientHeight;
@@ -28,17 +28,17 @@ export default function Hero(){
    ctx.globalAlpha=alpha;ctx.drawImage(im,(cw-w)/2,(ch-h)/2,w,h);return true};
   // Frame interpolation: crossfade between neighbouring frames so scrub
   // never jumps frame-to-frame — reads like continuous video motion.
-  let lastDrawn=-99;const draw=f=>{if(Math.abs(f-lastDrawn)<.02)return;lastDrawn=f;size();const n=Math.max(0,Math.min(50,f)),a=Math.floor(n),b=Math.min(50,a+1),t=n-a;
+  let lastDrawn=-99;const draw=f=>{if(Math.abs(f-lastDrawn)<.02)return;lastDrawn=f;size();const n=Math.max(0,Math.min(71,f)),a=Math.floor(n),b=Math.min(71,a+1),t=n-a;
    ctx.globalAlpha=1;ctx.fillStyle='#000';ctx.fillRect(0,0,cw,ch);
    if(!paint(imgs[a],1)){for(let i=a;i>=0;i--)if(paint(imgs[i],1))break}
    if(t>0.01)paint(imgs[b],t);ctx.globalAlpha=1};
-  const st={f:0};draw(0);imgs[0].onload=()=>draw(st.f);
+  const st={f:0};draw(0);imgs[0].onload=()=>{lastDrawn=-99;draw(st.f)};
   const onResize=()=>{lastDrawn=-99;draw(st.f)};addEventListener('resize',onResize);
   if(reduced){gsap.set('.stage-0',{autoAlpha:1});gsap.set('.zlabel',{autoAlpha:1});draw(18);
    return()=>{removeEventListener('resize',onResize);cancelIdleCallback&&cancelIdleCallback(idleId);clearTimeout(idleId);stop()}}
   const tl=gsap.timeline({defaults:{ease:'power3.out'},
    scrollTrigger:{trigger:root.current,start:'top top',end:'+=560%',scrub:2.4,pin:true,anticipatePin:1,invalidateOnRefresh:true}});
-  tl.to(st,{f:50,ease:'none',duration:4,onUpdate:()=>draw(st.f)},0)
+  tl.to(st,{f:71,ease:'none',duration:4,onUpdate:()=>draw(st.f)},0)
     .fromTo('.hero-visual',{scale:1.04,xPercent:3.5,rotate:-1.1},{scale:1.42,xPercent:-2.5,yPercent:-1.5,rotate:0.8,ease:'none',duration:4},0)
     .fromTo('.vignette',{opacity:.75},{opacity:1,ease:'none',duration:4},0)
     .fromTo('.zlabel',{autoAlpha:0,y:34,scale:.82,filter:`blur(${6*B}px)`},
