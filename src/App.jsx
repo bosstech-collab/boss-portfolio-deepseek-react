@@ -27,6 +27,6 @@ export default function App(){
   const leave=()=>{if(card){card.classList.remove('tilting');card.style.transform=''}card=null;tx=ty=0};
   addEventListener('mousemove',mv,{passive:true});addEventListener('mouseleave',leave);
   return()=>{removeEventListener('mousemove',mv);removeEventListener('mouseleave',leave);cancelAnimationFrame(raf)}},[]);
- useEffect(()=>{const f=()=>{setRoute(location.hash||'#/');scrollTo(0,0)};addEventListener('hashchange',f);return()=>removeEventListener('hashchange',f)},[]);
+ useEffect(()=>{const f=()=>{setRoute(location.hash||'#/');scrollTo({top:0,left:0,behavior:'instant'})};addEventListener('hashchange',f);return()=>removeEventListener('hashchange',f)},[]);
  const Page=PAGES[route]||Home;
  return <>{!done&&<div className={'loader'+(load>=100?' out':'')}><div className="loader-logo">BOSS®</div><div className="loader-num">{load}%</div><div className="loader-track"><div style={{width:load+'%'}}/></div></div>}<Nav route={route}/><main><Page/></main><Footer/></>}
