@@ -37,13 +37,13 @@ export default function Hero(){
   if(reduced){gsap.set('.stage-0',{autoAlpha:1});gsap.set('.zlabel',{autoAlpha:1});draw(18);
    return()=>{removeEventListener('resize',onResize);cancelIdleCallback&&cancelIdleCallback(idleId);clearTimeout(idleId);stop()}}
   const tl=gsap.timeline({defaults:{ease:'power3.out'},
-   scrollTrigger:{trigger:root.current,start:'top top',end:'+=340%',scrub:1.2,pin:true,anticipatePin:1,invalidateOnRefresh:true}});
+   scrollTrigger:{trigger:root.current,start:'top top',end:'+=560%',scrub:2.4,pin:true,anticipatePin:1,invalidateOnRefresh:true}});
   tl.to(st,{f:50,ease:'none',duration:4,onUpdate:()=>draw(st.f)},0)
     .fromTo('.hero-visual',{scale:1.04,xPercent:3.5,rotate:-1.1},{scale:1.42,xPercent:-2.5,yPercent:-1.5,rotate:0.8,ease:'none',duration:4},0)
     .fromTo('.vignette',{opacity:.75},{opacity:1,ease:'none',duration:4},0)
     .fromTo('.zlabel',{autoAlpha:0,y:34,scale:.82,filter:`blur(${6*B}px)`},
-      {autoAlpha:1,y:0,scale:1,filter:'blur(0px)',stagger:.16,duration:.55,ease:'back.out(1.6)'},1.05)
-    .to('.zlabel',{autoAlpha:0,y:-26,scale:.9,filter:`blur(${5*B}px)`,stagger:.07,duration:.4,ease:'power2.in'},3.15)
+      {autoAlpha:1,y:0,scale:1,filter:'blur(0px)',stagger:.22,duration:.9,ease:'power3.out'},1.05)
+    .to('.zlabel',{autoAlpha:0,y:-26,scale:.9,filter:`blur(${5*B}px)`,stagger:.1,duration:.65,ease:'power2.inOut'},3.05)
     .fromTo('.scroll-hint',{autoAlpha:1,y:0},{autoAlpha:0,y:14,duration:.35,ease:'power2.in'},0);
   STAGES.forEach((_,i)=>{
    const sel=`.stage-${i}`,words=`${sel} .w`,rest=`${sel} .kicker,${sel} .sub,${sel} .cta`;
@@ -51,32 +51,32 @@ export default function Hero(){
     tl.set(sel,{autoAlpha:1},0);
     // Intro plays on load (not scrubbed) so stage 1 is visible at scroll 0
     gsap.fromTo(words,{yPercent:115,rotate:4,filter:`blur(${10*B}px)`,autoAlpha:0},
-      {yPercent:0,rotate:0,filter:'blur(0px)',autoAlpha:1,stagger:.08,duration:1.05,ease:'power4.out',delay:1.25});
+      {yPercent:0,rotate:0,filter:'blur(0px)',autoAlpha:1,stagger:.08,duration:1.7,ease:'power3.out',delay:1.1});
     gsap.fromTo(rest,{y:26,autoAlpha:0,filter:`blur(${6*B}px)`},
-      {y:0,autoAlpha:1,filter:'blur(0px)',stagger:.1,duration:.9,ease:'power3.out',delay:1.55});
+      {y:0,autoAlpha:1,filter:'blur(0px)',stagger:.14,duration:1.4,ease:'power3.out',delay:1.45});
    }else{
     tl.set(sel,{autoAlpha:1},i-.02)
       .fromTo(words,{yPercent:115,rotate:4,filter:`blur(${10*B}px)`,autoAlpha:0},
-        {yPercent:0,rotate:0,filter:'blur(0px)',autoAlpha:1,stagger:.07,duration:.5},i)
+        {yPercent:0,rotate:0,filter:'blur(0px)',autoAlpha:1,stagger:.1,duration:.8},i)
       .fromTo(rest,{y:26,autoAlpha:0,filter:`blur(${6*B}px)`},
-        {y:0,autoAlpha:1,filter:'blur(0px)',stagger:.08,duration:.42},i+.14);
+        {y:0,autoAlpha:1,filter:'blur(0px)',stagger:.12,duration:.7},i+.12);
    }
    if(i<3){
-    tl.fromTo(words,{yPercent:0,rotate:0,filter:'blur(0px)',autoAlpha:1},{yPercent:-90,rotate:-3,filter:`blur(${9*B}px)`,autoAlpha:0,stagger:.045,duration:.38,ease:'power2.in'},i+.64)
-      .fromTo(rest,{y:0,autoAlpha:1,filter:'blur(0px)'},{y:-24,autoAlpha:0,filter:`blur(${6*B}px)`,stagger:.05,duration:.34,ease:'power2.in'},i+.64)
+    tl.fromTo(words,{yPercent:0,rotate:0,filter:'blur(0px)',autoAlpha:1},{yPercent:-90,rotate:-3,filter:`blur(${9*B}px)`,autoAlpha:0,stagger:.06,duration:.6,ease:'power2.inOut'},i+.58)
+      .fromTo(rest,{y:0,autoAlpha:1,filter:'blur(0px)'},{y:-24,autoAlpha:0,filter:`blur(${6*B}px)`,stagger:.07,duration:.55,ease:'power2.inOut'},i+.58)
       .set(sel,{autoAlpha:0},i+1);
    }
   });
   // Gentle label float (inner span, so scrub owns the outer transform)
   const floats=gsap.utils.toArray('.zlabel span').map((el,i)=>
-   gsap.to(el,{y:i%2?7:-7,x:i%2?-4:4,rotation:i%2?1.2:-1.2,duration:2.4+i*.5,ease:'sine.inOut',yoyo:true,repeat:-1}));
+   gsap.to(el,{y:i%2?4:-4,x:i%2?-2:2,rotation:i%2?.6:-.6,duration:4.6+i*.8,ease:'sine.inOut',yoyo:true,repeat:-1}));
   // Butter parallax: quickTo = smoothed, frame-synced, no tween spam
-  const vx=gsap.quickTo('.hero-visual','x',{duration:1.1,ease:'power3.out'}),
-        vy=gsap.quickTo('.hero-visual','y',{duration:1.1,ease:'power3.out'}),
-        sx=gsap.quickTo('.stage','x',{duration:1.3,ease:'power3.out'}),
-        lx=gsap.quickTo('.zlabel','x',{duration:1.5,ease:'power3.out'});
+  const vx=gsap.quickTo('.hero-visual','x',{duration:2,ease:'power3.out'}),
+        vy=gsap.quickTo('.hero-visual','y',{duration:2,ease:'power3.out'}),
+        sx=gsap.quickTo('.stage','x',{duration:2.2,ease:'power3.out'}),
+        lx=gsap.quickTo('.zlabel','x',{duration:2.6,ease:'power3.out'});
   const mm=e=>{const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;
-   vx(x*-26);vy(y*-16);sx(x*14);lx(x*-38)};
+   vx(x*-14);vy(y*-9);sx(x*8);lx(x*-20)};
   if(matchMedia('(pointer:fine)').matches)addEventListener('mousemove',mm,{passive:true});
   return()=>{removeEventListener('mousemove',mm);removeEventListener('resize',onResize);
    floats.forEach(f=>f.kill());stop();cancelIdleCallback&&cancelIdleCallback(idleId);clearTimeout(idleId);if(root.current)gsap.killTweensOf(root.current.querySelectorAll('*'));tl.scrollTrigger&&tl.scrollTrigger.kill(true);tl.kill()};
