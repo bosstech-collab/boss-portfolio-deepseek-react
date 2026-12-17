@@ -2,10 +2,10 @@
 // pauses off-screen / hidden tab, DPR capped for a steady 60fps.
 export function initCoral(canvas,{reduced=false}={}){
  const ctx=canvas.getContext('2d');let W=0,H=0,pts=[],raf=0,t=0,last=performance.now(),visible=true;
- const resize=()=>{const d=Math.min(devicePixelRatio||1,1.5);
+ const resize=()=>{const d=1;
   W=canvas.clientWidth;H=canvas.clientHeight;canvas.width=W*d;canvas.height=H*d;
   ctx.setTransform(d,0,0,d,0,0);
-  const n=W<700?650:1500;
+  const n=W<700?300:750;
   pts=Array.from({length:n},()=>{const a=Math.random()*6.283,r=Math.pow(Math.random(),.6);
    return{a,r,z:Math.random(),s:.6+Math.random()*1.8,m:Math.random(),
           sp:.14+Math.random()*.3,ph:Math.random()*6.283,tw:.6+Math.random()*1.4}})};
@@ -14,7 +14,7 @@ export function initCoral(canvas,{reduced=false}={}){
  io.observe(canvas);
  const draw=now=>{
   raf=requestAnimationFrame(draw);
-  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(now-last<33){return} const dt=Math.min(.05,(now-last)/1000);last=now;
   if(!visible||document.hidden)return;
   t+=dt*(reduced?0:.55);
   ctx.clearRect(0,0,W,H);ctx.globalCompositeOperation='lighter';

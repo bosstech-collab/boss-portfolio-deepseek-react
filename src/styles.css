@@ -113,3 +113,6 @@ html,body{overflow-x:hidden;max-width:100%}
  .stage-0{visibility:visible;opacity:1}
  html{scroll-behavior:auto}
 }
+
+/* Final perf: no heavy blur on mobile */
+@media(max-width:760px){.reveal{filter:none;transform:translateY(20px)}.zlabel,.small-ghost,.nav{backdrop-filter:none!important}.stage h1 .w,.stage .kicker,.stage .sub,.stage .cta{will-change:auto}}
