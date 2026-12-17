@@ -116,3 +116,37 @@ html,body{overflow-x:hidden;max-width:100%}
 
 /* Final perf: no heavy blur on mobile */
 @media(max-width:760px){.reveal{filter:none;transform:translateY(20px)}.zlabel,.small-ghost,.nav{backdrop-filter:none!important}.stage h1 .w,.stage .kicker,.stage .sub,.stage .cta{will-change:auto}}
+
+
+/* ===== Clear layout + visible footer + slow animation (final) ===== */
+.wrap{padding:110px 6vw}
+.page{padding-top:160px}
+.shead h2{margin:12px 0 44px}
+.grid,.grid4,.stats{gap:22px}
+.card{padding:32px;line-height:1.65}
+.lead{line-height:1.85}
+.hire{padding-bottom:40px}
+.marquee{padding:30px 0;margin:10px 0}
+.marquee-track{animation-duration:58s}
+.reveal{transition:opacity 1.45s cubic-bezier(.22,1,.36,1),transform 1.45s cubic-bezier(.22,1,.36,1),filter 1.45s cubic-bezier(.22,1,.36,1)}
+.pill,.ghost{transition:transform .6s cubic-bezier(.22,1,.36,1),box-shadow .6s ease,background .6s ease}
+.scroll-hint{animation-duration:3.6s}
+.site-footer{position:relative;z-index:2;margin-top:40px;padding:90px 6vw 44px;text-align:left;
+ background:radial-gradient(70% 120% at 50% 0,rgba(176,77,255,.30),transparent 70%),linear-gradient(180deg,#05050c,#0b0b18)}
+.foot-grid{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1.6fr 1fr 1.2fr;gap:48px;align-items:start}
+.site-footer .big{font-family:Anton;font-size:clamp(64px,9vw,120px);line-height:.95;
+ background:linear-gradient(90deg,#25b8ff,#b04dff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.foot-brand p{margin:14px 0 0;font-size:17px;opacity:.92;line-height:1.7}
+.foot-tag{color:#9fd8ff;font-weight:700;letter-spacing:.04em}
+.foot-col{display:flex;flex-direction:column;gap:13px}
+.foot-col h4{margin:6px 0 8px;font-size:13px;letter-spacing:.28em;color:#25b8ff}
+.foot-col a{opacity:.88;font-weight:600;line-height:1.5}
+.foot-col a:hover{opacity:1;color:#25b8ff}
+.foot-phone{font-family:Anton;font-size:clamp(28px,3.4vw,42px);letter-spacing:.03em;color:#fff!important;opacity:1!important}
+.foot-bar{max-width:1200px;margin:56px auto 0;padding-top:26px;display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;opacity:.75;font-size:14px}
+@media(max-width:760px){
+ .wrap{padding:70px 5vw}.page{padding-top:120px}
+ .site-footer{padding:70px 6vw 130px}
+ .foot-grid{grid-template-columns:1fr;gap:38px}
+ .foot-bar{flex-direction:column;gap:8px}
+}

@@ -8,7 +8,7 @@ export function initCoral(canvas,{reduced=false}={}){
   const n=W<700?300:750;
   pts=Array.from({length:n},()=>{const a=Math.random()*6.283,r=Math.pow(Math.random(),.6);
    return{a,r,z:Math.random(),s:.6+Math.random()*1.8,m:Math.random(),
-          sp:.14+Math.random()*.3,ph:Math.random()*6.283,tw:.6+Math.random()*1.4}})};
+          sp:.06+Math.random()*.14,ph:Math.random()*6.283,tw:.6+Math.random()*1.4}})};
  resize();addEventListener('resize',resize);
  const io=new IntersectionObserver(e=>{visible=e[0].isIntersecting;last=performance.now()},{threshold:.02});
  io.observe(canvas);
@@ -16,7 +16,7 @@ export function initCoral(canvas,{reduced=false}={}){
   raf=requestAnimationFrame(draw);
   if(now-last<33){return} const dt=Math.min(.05,(now-last)/1000);last=now;
   if(!visible||document.hidden)return;
-  t+=dt*(reduced?0:.55);
+  t+=dt*(reduced?0:.26);
   ctx.clearRect(0,0,W,H);ctx.globalCompositeOperation='lighter';
   const cx=W*.62+Math.sin(t*.11)*W*.012,cy=H*.52+Math.cos(t*.09)*H*.012,R=Math.min(W,H)*.42;
   for(const p of pts){
