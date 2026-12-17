@@ -14,14 +14,14 @@ export default function Hero(){
   const stop=initCoral(coral.current,{reduced});
   const cv=frames.current,ctx=cv.getContext('2d',{alpha:false});const imgs=new Array(72);
   const loadFrame=i=>{if(imgs[i])return;const im=new Image();im.decoding='async';im.fetchPriority=i<3?'high':'low';
-   im.onload=()=>{if(Math.abs(st.f-i)<2){lastDrawn=-99;draw(st.f)}};im.src=`/frames/frame_${String(i+1).padStart(3,'0')}.jpg`;imgs[i]=im};
+   im.onload=()=>{im.decode&&im.decode().catch(()=>{});if(Math.abs(cur.f-i)<2){lastDrawn=-99;draw(cur.f)}};im.src=`/frames/frame_${String(i+1).padStart(3,'0')}.jpg`;imgs[i]=im};
   loadFrame(0);loadFrame(1);loadFrame(2);
   let idleId=0,nextFrame=3;
   const loadBatch=()=>{const end=Math.min(72,nextFrame+6);for(;nextFrame<end;nextFrame++)loadFrame(nextFrame);
    if(nextFrame<72)idleId=('requestIdleCallback'in window)?requestIdleCallback(loadBatch,{timeout:800}):setTimeout(loadBatch,120)};
   idleId=('requestIdleCallback'in window)?requestIdleCallback(loadBatch,{timeout:800}):setTimeout(loadBatch,300);
   let cw=0,ch=0;
-  const size=()=>{const d=Math.min(devicePixelRatio||1,innerWidth<760?1.25:1.5),W=cv.clientWidth,H=cv.clientHeight;
+  const size=()=>{const d=Math.min(1,1280/Math.max(1,cv.clientWidth)),W=cv.clientWidth,H=cv.clientHeight;
    if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}cw=cv.width;ch=cv.height};
   const paint=(im,alpha)=>{if(!im||!im.complete||!im.width)return false;
    const s=Math.max(cw/im.width,ch/im.height)*1.02,w=im.width*s,h=im.height*s;
@@ -32,38 +32,38 @@ export default function Hero(){
    ctx.globalAlpha=1;ctx.fillStyle='#000';ctx.fillRect(0,0,cw,ch);
    if(!paint(imgs[a],1)){for(let i=a;i>=0;i--)if(paint(imgs[i],1))break}
    if(t>0.01)paint(imgs[b],t);ctx.globalAlpha=1};
-  const st={f:0};draw(0);imgs[0].onload=()=>{lastDrawn=-99;draw(st.f)};
-  const onResize=()=>{lastDrawn=-99;draw(st.f)};addEventListener('resize',onResize);
+  const st={f:0},cur={f:0};draw(0);let rafId;const loop=()=>{rafId=requestAnimationFrame(loop);const d=st.f-cur.f;if(Math.abs(d)>.01){cur.f+=d*.14;draw(cur.f)}};rafId=requestAnimationFrame(loop);
+  const onResize=()=>{lastDrawn=-99;draw(cur.f)};addEventListener('resize',onResize);
   if(reduced){gsap.set('.stage-0',{autoAlpha:1});gsap.set('.zlabel',{autoAlpha:1});draw(18);
-   return()=>{removeEventListener('resize',onResize);cancelIdleCallback&&cancelIdleCallback(idleId);clearTimeout(idleId);stop()}}
+   return()=>{cancelAnimationFrame(rafId);removeEventListener('resize',onResize);cancelIdleCallback&&cancelIdleCallback(idleId);clearTimeout(idleId);stop()}}
   const tl=gsap.timeline({defaults:{ease:'power3.out'},
-   scrollTrigger:{trigger:root.current,start:'top top',end:'+=560%',scrub:2.4,pin:true,anticipatePin:1,invalidateOnRefresh:true}});
-  tl.to(st,{f:71,ease:'none',duration:4,onUpdate:()=>draw(st.f)},0)
+   scrollTrigger:{trigger:root.current,start:'top top',end:'+=560%',scrub:1.2,pin:true,anticipatePin:1,invalidateOnRefresh:true}});
+  tl.to(st,{f:71,ease:'none',duration:4},0)
     .fromTo('.hero-visual',{scale:1.04,xPercent:3.5,rotate:-1.1},{scale:1.42,xPercent:-2.5,yPercent:-1.5,rotate:0.8,ease:'none',duration:4},0)
     .fromTo('.vignette',{opacity:.75},{opacity:1,ease:'none',duration:4},0)
-    .fromTo('.zlabel',{autoAlpha:0,y:34,scale:.82,filter:`blur(${6*B}px)`},
-      {autoAlpha:1,y:0,scale:1,filter:'blur(0px)',stagger:.22,duration:.9,ease:'power3.out'},1.05)
-    .to('.zlabel',{autoAlpha:0,y:-26,scale:.9,filter:`blur(${5*B}px)`,stagger:.1,duration:.65,ease:'power2.inOut'},3.05)
+    .fromTo('.zlabel',{autoAlpha:0,y:34,scale:.82},
+      {autoAlpha:1,y:0,scale:1,stagger:.22,duration:.9,ease:'power3.out'},1.05)
+    .to('.zlabel',{autoAlpha:0,y:-26,scale:.9,stagger:.1,duration:.65,ease:'power2.inOut'},3.05)
     .fromTo('.scroll-hint',{autoAlpha:1,y:0},{autoAlpha:0,y:14,duration:.35,ease:'power2.in'},0);
   STAGES.forEach((_,i)=>{
    const sel=`.stage-${i}`,words=`${sel} .w`,rest=`${sel} .kicker,${sel} .sub,${sel} .cta`;
    if(i===0){
     tl.set(sel,{autoAlpha:1},0);
     // Intro plays on load (not scrubbed) so stage 1 is visible at scroll 0
-    gsap.fromTo(words,{yPercent:115,rotate:4,filter:`blur(${10*B}px)`,autoAlpha:0},
-      {yPercent:0,rotate:0,filter:'blur(0px)',autoAlpha:1,stagger:.08,duration:1.7,ease:'power3.out',delay:1.1});
-    gsap.fromTo(rest,{y:26,autoAlpha:0,filter:`blur(${6*B}px)`},
-      {y:0,autoAlpha:1,filter:'blur(0px)',stagger:.14,duration:1.4,ease:'power3.out',delay:1.45});
+    gsap.fromTo(words,{yPercent:115,rotate:4,autoAlpha:0},
+      {yPercent:0,rotate:0,autoAlpha:1,stagger:.08,duration:1.7,ease:'power3.out',delay:1.1});
+    gsap.fromTo(rest,{y:26,autoAlpha:0},
+      {y:0,autoAlpha:1,stagger:.14,duration:1.4,ease:'power3.out',delay:1.45});
    }else{
     tl.set(sel,{autoAlpha:1},i-.02)
-      .fromTo(words,{yPercent:115,rotate:4,filter:`blur(${10*B}px)`,autoAlpha:0},
-        {yPercent:0,rotate:0,filter:'blur(0px)',autoAlpha:1,stagger:.1,duration:.8},i)
-      .fromTo(rest,{y:26,autoAlpha:0,filter:`blur(${6*B}px)`},
-        {y:0,autoAlpha:1,filter:'blur(0px)',stagger:.12,duration:.7},i+.12);
+      .fromTo(words,{yPercent:115,rotate:4,autoAlpha:0},
+        {yPercent:0,rotate:0,autoAlpha:1,stagger:.1,duration:.8},i)
+      .fromTo(rest,{y:26,autoAlpha:0},
+        {y:0,autoAlpha:1,stagger:.12,duration:.7},i+.12);
    }
    if(i<3){
-    tl.fromTo(words,{yPercent:0,rotate:0,filter:'blur(0px)',autoAlpha:1},{yPercent:-90,rotate:-3,filter:`blur(${9*B}px)`,autoAlpha:0,stagger:.06,duration:.6,ease:'power2.inOut'},i+.58)
-      .fromTo(rest,{y:0,autoAlpha:1,filter:'blur(0px)'},{y:-24,autoAlpha:0,filter:`blur(${6*B}px)`,stagger:.07,duration:.55,ease:'power2.inOut'},i+.58)
+    tl.fromTo(words,{yPercent:0,rotate:0,autoAlpha:1},{yPercent:-90,rotate:-3,autoAlpha:0,stagger:.06,duration:.6,ease:'power2.inOut'},i+.58)
+      .fromTo(rest,{y:0,autoAlpha:1},{y:-24,autoAlpha:0,stagger:.07,duration:.55,ease:'power2.inOut'},i+.58)
       .set(sel,{autoAlpha:0},i+1);
    }
   });
@@ -78,7 +78,7 @@ export default function Hero(){
   const mm=e=>{const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;
    vx(x*-14);vy(y*-9);sx(x*8);lx(x*-20)};
   if(matchMedia('(pointer:fine)').matches)addEventListener('mousemove',mm,{passive:true});
-  return()=>{removeEventListener('mousemove',mm);removeEventListener('resize',onResize);
+  return()=>{cancelAnimationFrame(rafId);removeEventListener('mousemove',mm);removeEventListener('resize',onResize);
    floats.forEach(f=>f.kill());stop();cancelIdleCallback&&cancelIdleCallback(idleId);clearTimeout(idleId);if(root.current)gsap.killTweensOf(root.current.querySelectorAll('*'));tl.scrollTrigger&&tl.scrollTrigger.kill(true);tl.kill()};
  },[]);
  return <section className="hero" ref={root}>

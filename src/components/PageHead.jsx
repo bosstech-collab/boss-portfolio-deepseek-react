@@ -9,7 +9,7 @@ export default function PageHead({kicker,title,lead}){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const ctx=c.getContext('2d');let W=0,H=0,pts=[],raf=0,t=0,last=performance.now(),visible=true;
   const resize=()=>{W=c.clientWidth;H=c.clientHeight;c.width=W;c.height=H;
-   const n=W<700?120:280;
+   const n=W<700?80:170;
    pts=Array.from({length:n},()=>{const a=Math.random()*6.283,r=Math.pow(Math.random(),.55);
     return{a,r,z:Math.random(),s:.7+Math.random()*1.7,m:Math.random(),
            sp:.05+Math.random()*.12,ph:Math.random()*6.283,tw:.5+Math.random()*1.1}})};
@@ -17,7 +17,7 @@ export default function PageHead({kicker,title,lead}){
   const io=new IntersectionObserver(e=>{visible=e[0].isIntersecting;last=performance.now()},{threshold:.02});
   io.observe(c);
   const draw=now=>{raf=requestAnimationFrame(draw);
-   if(now-last<33)return;const dt=Math.min(.05,(now-last)/1000);last=now;
+   const dt=Math.min(.05,(now-last)/1000);last=now;
    if(!visible||document.hidden)return;
    t+=dt*(reduced?0:.22);
    ctx.clearRect(0,0,W,H);ctx.globalCompositeOperation='lighter';
