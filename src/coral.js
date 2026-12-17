@@ -5,7 +5,7 @@ export function initCoral(canvas,{reduced=false}={}){
  const resize=()=>{const d=1;
   W=canvas.clientWidth;H=canvas.clientHeight;canvas.width=W*d;canvas.height=H*d;
   ctx.setTransform(d,0,0,d,0,0);
-  const n=W<700?300:750;
+  const n=W<700?140:280;
   pts=Array.from({length:n},()=>{const a=Math.random()*6.283,r=Math.pow(Math.random(),.6);
    return{a,r,z:Math.random(),s:.6+Math.random()*1.8,m:Math.random(),
           sp:.06+Math.random()*.14,ph:Math.random()*6.283,tw:.6+Math.random()*1.4}})};
@@ -14,7 +14,7 @@ export function initCoral(canvas,{reduced=false}={}){
  io.observe(canvas);
  const draw=now=>{
   raf=requestAnimationFrame(draw);
-  if(now-last<33){return} const dt=Math.min(.05,(now-last)/1000);last=now;
+  const dt=Math.min(.05,(now-last)/1000);last=now;
   if(!visible||document.hidden)return;
   t+=dt*(reduced?0:.26);
   ctx.clearRect(0,0,W,H);ctx.globalCompositeOperation='lighter';

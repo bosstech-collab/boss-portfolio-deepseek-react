@@ -1,5 +1,5 @@
 import{useEffect,useRef,useState}from'react';
-import{ScrollTrigger}from'gsap/ScrollTrigger';
+import gsap from'gsap';import{ScrollTrigger}from'gsap/ScrollTrigger';import Lenis from'lenis';gsap.registerPlugin(ScrollTrigger);let lenis=null;
 import Nav from'./components/Nav.jsx';import Footer from'./components/Footer.jsx';
 import Home from'./pages/Home.jsx';import About from'./pages/About.jsx';import SEO from'./pages/SEO.jsx';
 import Services from'./pages/Services.jsx';import Development from'./pages/Development.jsx';
@@ -11,7 +11,7 @@ export default function App(){
  useEffect(()=>{const t0=performance.now(),D=700;let raf;
   const tick=now=>{const p=Math.min(1,(now-t0)/D),e=1-Math.pow(1-p,3);
    if(num.current)num.current.textContent=Math.round(e*100)+'%';
-   if(bar.current)bar.current.style.width=(e*100)+'%';
+   if(bar.current)bar.current.style.transform=`scaleX(${e})`;
    if(p<1)raf=requestAnimationFrame(tick);else setTimeout(()=>setDone(true),120)};
   raf=requestAnimationFrame(tick);return()=>cancelAnimationFrame(raf)},[]);
  useEffect(()=>{if(!matchMedia('(pointer:fine)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -26,15 +26,20 @@ export default function App(){
    if(!running){running=true;raf=requestAnimationFrame(loop)}};
   addEventListener('mousemove',mv,{passive:true});
   return()=>{removeEventListener('mousemove',mv);cancelAnimationFrame(raf)}},[]);
+ useEffect(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  lenis=new Lenis({duration:1.25,smoothWheel:true,touchMultiplier:1.2});
+  lenis.on('scroll',ScrollTrigger.update);
+  const raf=t=>lenis.raf(t*1000);gsap.ticker.add(raf);gsap.ticker.lagSmoothing(0);
+  return()=>{gsap.ticker.remove(raf);lenis.destroy();lenis=null}},[]);
  useEffect(()=>{const f=()=>setRoute(norm());
   addEventListener('hashchange',f);return()=>removeEventListener('hashchange',f)},[]);
  useEffect(()=>{const id=requestAnimationFrame(()=>{
    if(route!=='#/')ScrollTrigger.getAll().forEach(t=>t.kill(true));
-   scrollTo({top:0,left:0,behavior:'instant'});
+   if(lenis)lenis.scrollTo(0,{immediate:true});scrollTo({top:0,left:0,behavior:'instant'});
    requestAnimationFrame(()=>ScrollTrigger.refresh())});
   return()=>cancelAnimationFrame(id)},[route]);
  const Page=PAGES[route]||Home;
  return <>{!done&&<div className="loader"><div className="loader-logo">BOSS®</div>
   <div className="loader-num" ref={num}>0%</div>
-  <div className="loader-track"><div ref={bar} style={{width:'0%'}}/></div></div>}
+  <div className="loader-track"><div ref={bar} style={{width:'100%',transform:'scaleX(0)'}}/></div></div>}
   <Nav route={route}/><main key={route}><Page/></main><Footer/></>}
