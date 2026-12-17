@@ -73,7 +73,7 @@ export default function Hero(){
    vx(x*-26);vy(y*-16);sx(x*14);lx(x*-38)};
   addEventListener('mousemove',mm,{passive:true});
   return()=>{removeEventListener('mousemove',mm);removeEventListener('resize',onResize);
-   floats.forEach(f=>f.kill());stop();tl.scrollTrigger&&tl.scrollTrigger.kill();tl.kill()};
+   floats.forEach(f=>f.kill());stop();tl.scrollTrigger&&tl.scrollTrigger.kill(true);tl.kill();ScrollTrigger.refresh()};
  },[]);
  return <section className="hero" ref={root}>
   <div className="hero-visual"><canvas ref={frames} className="frames"/><canvas ref={coral} className="coral"/></div>
